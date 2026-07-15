@@ -18,8 +18,6 @@ const pool = new Pool({
     port: 5432,
 });
 
-app.use(express.json());
-
 app.get('/', (req, res) => {
     console.log("Test DATA :");
     pool.query('SELECT * FROM biodata')
