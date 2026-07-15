@@ -31,6 +31,18 @@ app.get('/', (req, res) => {
         })
 });
 
+// GET semua data biodata
+app.get('/biodata', (req, res) => {
+    pool.query('SELECT * FROM biodata ORDER BY id ASC')
+        .then(result => {
+            res.json(result.rows);
+        })
+        .catch(err => {
+            console.error("Error executing query", err.stack);
+            res.status(500).send("Database Error");
+        })
+});
+
 app.listen(port, () => {
     console.log(`App running on port ${port}.`)
 })
