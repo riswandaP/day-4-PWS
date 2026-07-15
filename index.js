@@ -59,6 +59,29 @@ app.get('/biodata/:id', (req, res) => {
         })
 });
 
+// POST tambah data biodata baru
+app.post('/biodata', (req, res) => {
+    const { nama, nim, kelas } = req.body;
+
+    if (!nama || !nim || !kelas) {
+        return res.status(400).json({ message: 'nama, nim, dan kelas wajib diisi' });
+    }
+
+    pool.query(
+        'INSERT INTO biodata (nama, nim, kelas) VALUES ($1, $2, $3) RETURNING *',
+        [nama, nim, kelas]
+    )
+        .then(result => {
+            res.status(201).json(result.rows[0]);
+        })
+        .catch(err => {
+            console.error("Error executing query", err.stack);
+            if (err.code === '23505') {
+                return res.status(409).json({ message: 'NIM sudah terdaftar' });
+            }
+            res.status(500).send("Database Error");
+        })
+});
 
 app.listen(port, () => {
     console.log(`App running on port ${port}.`)
