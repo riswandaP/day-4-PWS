@@ -83,6 +83,34 @@ app.post('/biodata', (req, res) => {
         })
 });
 
+// PUT update data biodata berdasarkan id
+app.put('/biodata/:id', (req, res) => {
+    const { id } = req.params;
+    const { nama, nim, kelas } = req.body;
+
+    if (!nama || !nim || !kelas) {
+        return res.status(400).json({ message: 'nama, nim, dan kelas wajib diisi' });
+    }
+
+    pool.query(
+        'UPDATE biodata SET nama = $1, nim = $2, kelas = $3 WHERE id = $4 RETURNING *',
+        [nama, nim, kelas, id]
+    )
+        .then(result => {
+            if (result.rows.length === 0) {
+                return res.status(404).json({ message: `Data dengan id ${id} tidak ditemukan` });
+            }
+            res.json(result.rows[0]);
+        })
+        .catch(err => {
+            console.error("Error executing query", err.stack);
+            if (err.code === '23505') {
+                return res.status(409).json({ message: 'NIM sudah terdaftar' });
+            }
+            res.status(500).send("Database Error");
+        })
+});
+
 app.listen(port, () => {
     console.log(`App running on port ${port}.`)
 })
